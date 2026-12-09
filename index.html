@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eymen's English Check</title>
+<style>
+:root{--ink:#22304a;--sky:#4dabf7;--sky2:#1c7ed6;--ok:#2b8a3e;--okbg:#d3f9d8;--bad:#e03131;--badbg:#ffe3e3;--sun:#fcc419;--pink:#e64980;--lav:#7048e8;--orange:#f76707}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#a5d8ff,#e7f5ff 55%,#d3f9d8);min-height:100vh}
+button{font:inherit;cursor:pointer;border:none;color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 16px 28px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(24px,4vw,38px);color:#1864ab;text-shadow:0 2px 0 #fff}
+.sp{flex:1}
+.pill{background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.round{width:54px;height:54px;border-radius:50%;background:#fff;font-size:26px;box-shadow:0 4px 0 rgba(0,0,0,.15);display:grid;place-items:center}
+.round.sun{background:var(--sun)}
+.sub{margin:6px 0 0;font-weight:700;color:#3b5bdb}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+.topic{background:#fff;border-radius:22px;padding:16px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .12s;position:relative}
+.topic:hover{transform:translateY(-3px)}
+.topic .ic{font-size:46px}
+.topic b{display:block;font-size:21px;margin-top:4px}
+.topic small{display:block;color:#667;font-weight:700}
+.topic .st{margin-top:8px;font-size:22px;letter-spacing:2px}
+.topic.done{background:#ebfbee}
+.card{background:#fff;border-radius:26px;padding:18px 18px 20px;margin-top:12px;box-shadow:0 8px 0 rgba(0,0,0,.1);position:relative}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:15px;height:15px;border-radius:50%;background:#dee2e6}
+.dot.g{background:var(--ok)}.dot.y{background:var(--sun)}.dot.now{outline:3px solid var(--sky2);outline-offset:1px}
+.task{font-weight:800;color:#5c7cfa;text-align:center;margin-top:10px;font-size:18px}
+.qrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;flex-wrap:wrap}
+.qtext{font-size:clamp(24px,4vw,36px);font-weight:900;text-align:center}
+.big-emo{font-size:clamp(80px,14vw,130px);line-height:1;text-align:center}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.tbtn{border-radius:14px;padding:8px 14px;font-weight:800;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.tbtn.lis{background:var(--sun)}.tbtn.slow{background:#ffe8cc}.tbtn.hint{background:#e5dbff;color:#5f3dc4}.tbtn.tr{background:#fcc2d7;color:#a61e4d}
+.hintbox{margin:10px auto 0;max-width:640px;background:#f3f0ff;border-radius:14px;padding:10px 14px;color:#5f3dc4;font-weight:800;text-align:center;font-size:19px}
+.trbox{margin:8px auto 0;max-width:640px;color:var(--pink);font-weight:800;text-align:center;font-size:19px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.opt{background:#f8f9fa;border-radius:18px;min-height:92px;padding:10px 12px;font-size:clamp(20px,2.8vw,25px);font-weight:800;box-shadow:0 5px 0 #ced4da;display:flex;align-items:center;justify-content:center;text-align:center}
+.opt .em{font-size:64px;line-height:1}
+.opt .num{font-size:60px;font-weight:900;color:var(--sky2)}
+.opt .sw{width:96px;height:64px;border-radius:14px;border:3px solid #fff;box-shadow:0 0 0 2px #adb5bd}
+.opt.ok{background:var(--okbg);box-shadow:0 5px 0 var(--ok);outline:4px solid var(--ok)}
+.opt.bad{background:var(--badbg);box-shadow:0 5px 0 var(--bad);animation:shake .35s}
+.opt.dim{opacity:.35}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.kind button{border-radius:20px;padding:18px 10px;font-size:clamp(20px,3vw,26px);font-weight:900;color:#fff}
+.kind .yn{background:var(--lav);box-shadow:0 5px 0 #5f3dc4}.kind .wh{background:var(--orange);box-shadow:0 5px 0 #d9480f}
+.kind small{display:block;font-size:15px;font-weight:700;opacity:.95;margin-top:4px}
+.kind button.bad{animation:shake .35s;filter:grayscale(.6)}
+.rule{margin-top:12px;border-radius:16px;padding:12px;text-align:center;font-weight:800;font-size:18px}
+.rule.yn{background:#f3f0ff;color:#5f3dc4}.rule.wh{background:#fff4e6;color:#d9480f}
+.fix{margin-top:16px;background:#fff9db;border:3px dashed #f59f00;border-radius:20px;padding:14px;text-align:center}
+.fix h3{margin:0;color:#e67700;font-size:20px}
+.fix .right{font-size:clamp(26px,4.5vw,40px);font-weight:900;color:var(--ok);margin:8px 0}
+.steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.step{border-radius:16px;padding:12px 16px;font-weight:900;font-size:18px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15);border:3px solid #ffd43b}
+.step.done{background:var(--okbg);border-color:var(--ok)}
+.mark{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.mbtn{border-radius:18px;padding:14px 22px;font-weight:900;font-size:21px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.mbtn.y{background:var(--ok)}.mbtn.n{background:var(--bad)}.mbtn.m{background:var(--sky2)}
+.model{font-size:clamp(22px,3.6vw,32px);font-weight:900;color:var(--ok);text-align:center;margin-top:10px}
+.readtext{font-size:clamp(28px,5vw,46px);font-weight:900;text-align:center;line-height:1.3;margin:16px 0 6px;background:#f8f9fa;border-radius:18px;padding:16px}
+.foot{display:flex;justify-content:flex-end;margin-top:16px}
+.next{background:var(--ok);color:#fff;border-radius:18px;padding:12px 26px;font-size:22px;font-weight:900;box-shadow:0 5px 0 #237032}
+.next:disabled{opacity:.35;cursor:default}
+.praise{position:absolute;left:0;right:0;top:40%;text-align:center;pointer-events:none;font-size:clamp(44px,9vw,96px);font-weight:900;color:var(--ok);text-shadow:0 4px 0 #fff;animation:pop 1s forwards}
+@keyframes pop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}
+.end{text-align:center}
+.end .stars{font-size:60px;letter-spacing:6px}
+.rep table{width:100%;border-collapse:collapse;margin-top:10px;font-size:17px}
+.rep th,.rep td{border-bottom:1px solid #e9ecef;padding:8px;text-align:left;vertical-align:top}
+.rep .miss{color:var(--bad);font-weight:700}
+.rep .tag{display:inline-block;background:#ffe3e3;border-radius:8px;padding:2px 8px;margin:2px;font-weight:700}
+@media (max-width:560px){.opts{grid-template-columns:1fr 1fr}.opt{min-height:78px}.opt .em{font-size:48px}.kind{grid-template-columns:1fr}}
+
+/* ----- scene: background picture and Eymen ----- */
+body{background:url(img/bg-yatay.webp) center/cover fixed,linear-gradient(#a5d8ff,#e7f5ff 55%,#d3f9d8) fixed}
+
+.card{background:rgba(255,255,255,.94)}
+.eymen{position:fixed;left:max(6px,calc(50% - 640px));bottom:6px;height:min(34vh,300px);z-index:5;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2));transition:transform .3s}
+.eymen.emo{font-size:min(16vh,140px);height:auto;line-height:1}
+.eymen.bump{animation:bump .6s}
+@keyframes bump{30%{transform:translateY(-24px) scale(1.05)}}
+.bubble{position:fixed;left:max(6px,calc(50% - 640px));bottom:min(35vh,310px);z-index:6;background:#fff;border-radius:16px;padding:8px 14px;font-weight:900;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.15);max-width:220px}
+@media (max-width:1100px){.eymen{height:min(20vh,170px)}.bubble{bottom:min(21vh,180px)}}
+@media (max-width:700px){.eymen,.bubble{display:none}}
+.home-hero{display:flex;align-items:center;gap:14px;margin-top:8px}
+.home-hero img{height:min(24vh,190px);filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
+.home-hero .say{background:#fff;border-radius:18px;padding:10px 16px;font-weight:900;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.badge{display:inline-block;background:#ffe8cc;color:#d9480f;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:900;margin-left:6px}
+/* confetti */
+.conf{position:fixed;top:-20px;width:12px;height:18px;z-index:50;pointer-events:none;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* balloons */
+.sky{position:relative;height:min(46vh,360px);margin-top:10px;border-radius:20px;background:linear-gradient(#d0ebff,#e7f5ff);overflow:hidden}
+.bal{position:absolute;width:100px;height:122px;border-radius:50% 50% 48% 48%;display:grid;place-items:center;font-size:46px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:inset -10px -12px 0 rgba(0,0,0,.12);animation:float 3s ease-in-out infinite}
+.bal::after{content:"";position:absolute;bottom:-46px;left:50%;width:2px;height:46px;background:#868e96}
+.bal.pop{animation:pop2 .35s forwards}
+.bal.bad{animation:shake .35s}
+@keyframes float{50%{transform:translateY(-16px)}}
+@keyframes pop2{to{transform:scale(1.6);opacity:0}}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.mc{aspect-ratio:5/4;border-radius:16px;background:linear-gradient(135deg,#3fa9f5,#1c7ed6);color:#fff;font-size:40px;font-weight:900;box-shadow:0 4px 0 #1864ab;display:grid;place-items:center}
+.mc.open{background:#fff;color:var(--ink);box-shadow:0 4px 0 #ced4da;font-size:clamp(20px,3vw,28px)}
+.mc.open .em{font-size:clamp(40px,6vw,58px)}
+.mc.got{background:var(--okbg);box-shadow:0 4px 0 var(--ok);opacity:.8}
+.mc.bad{animation:shake .35s}
+/* spelling and sentence building */
+.slots{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.slot{width:60px;height:70px;border-radius:14px;border:3px dashed #74c0fc;background:#fff;font-size:40px;font-weight:900;display:grid;place-items:center;text-transform:lowercase}
+.slot.f{border-style:solid;border-color:var(--ok);background:var(--okbg)}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.tile{min-width:60px;height:64px;padding:0 14px;border-radius:14px;background:var(--sun);font-size:32px;font-weight:900;box-shadow:0 4px 0 #e67700}
+.tile.w{background:#ffd8a8;font-size:26px}
+.tile.used{visibility:hidden}
+.tile.bad{animation:shake .35s;background:#ffc9c9}
+.line{min-height:70px;margin-top:12px;border-radius:16px;border:3px dashed #74c0fc;background:#fff;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;font-size:28px;font-weight:900}
+.line .chip{background:#d0ebff;border-radius:12px;padding:6px 12px}
+.line.ok{border-color:var(--ok);background:var(--okbg)}
+.line.bad{animation:shake .35s;border-color:var(--bad)}
+/* question baskets */
+.sortq{margin:14px auto 0;max-width:520px;background:#fff;border:4px solid #74c0fc;border-radius:20px;padding:16px;text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900}
+.sortq.bad{animation:shake .35s;border-color:var(--bad)}
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.basket{border-radius:0 0 40px 40px;padding:16px 10px 20px;color:#fff;font-weight:900;font-size:clamp(20px,3vw,26px);min-height:120px}
+.basket.yn{background:var(--lav);box-shadow:0 6px 0 #5f3dc4}.basket.wh{background:var(--orange);box-shadow:0 6px 0 #d9480f}
+.basket small{display:block;font-size:15px;opacity:.95}
+.basket .in{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}
+.basket .in span{background:rgba(255,255,255,.25);border-radius:8px;padding:2px 6px;font-size:14px}
+
+/* teacher's laptop (1536 x ~730): fill the card a little more */
+@media (min-width:1200px){
+  .opt{min-height:min(17vh,130px)} .opt .em{font-size:min(11vh,84px)} .opt .num{font-size:min(10vh,72px)}
+  .mc{aspect-ratio:auto;height:min(15vh,110px)}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="data.js"></script>
+<script>
+const $ = s => document.querySelector(s)
+const app = $('#app')
+const KEY = 'eymen1:'
+const save = (k, v) => localStorage.setItem(KEY + k, JSON.stringify(v))
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d } catch { return d } }
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+// ---------- sound ----------
+let cur = null
+function play(voice, text) {
+  return new Promise(res => {
+    if (cur) { cur.pause(); cur = null }
+    speechSynthesis.cancel()
+    if (voice === 'boy' && !CLIPS['boy|' + text]) voice = 'en'
+    const k = CLIPS[voice + '|' + text]
+    if (k) {
+      const a = new Audio('audio/' + k + '.mp3'); cur = a
+      a.onended = res; a.onerror = () => { speak(voice, text).then(res) }
+      a.play().catch(() => speak(voice, text).then(res))
+    } else speak(voice, text).then(res)
+  })
+}
+function speak(voice, text) {
+  return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, ''))
+    u.lang = voice === 'tr' ? 'tr-TR' : 'en-GB'; u.rate = voice === 'slow' ? .6 : .9; if (voice === 'boy') u.pitch = 1.3
+    u.onend = res; u.onerror = res; speechSynthesis.speak(u)
+  })
+}
+let actx
+function beep(good) {
+  try {
+    actx = actx || new AudioContext()
+    const notes = good ? [523, 659, 784] : [300, 220]
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain()
+      o.frequency.value = f; o.type = good ? 'triangle' : 'sine'
+      g.gain.setValueAtTime(.18, actx.currentTime + i * .11); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + i * .11 + .25)
+      o.connect(g).connect(actx.destination); o.start(actx.currentTime + i * .11); o.stop(actx.currentTime + i * .11 + .3)
+    })
+  } catch {}
+}
+const PRAISE = UI.en.slice(0, 5)
+const pick = a => a[Math.floor(Math.random() * a.length)]
+
+// ---------- results: per topic, first-try right and the missed items ----------
+let results = load('results', {})
+
+// ---------- map ----------
+function home() {
+  $('#eymen') && $('#eymen').remove(); $('#bubble') && $('#bubble').remove()
+  const total = TOPICS.length, done = TOPICS.filter(t => results[t.id]).length
+  app.innerHTML = `
+    <header><h1>⚽ Eymen's English Check</h1><span class="sp"></span>
+      <span class="pill">⭐ ${done} / ${total}</span>
+      <button class="pill" id="rep">📋 Öğretmen raporu</button></header>
+    <div class="home-hero"><img src="img/eymen-wave.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'👦',style:'font-size:90px'}))"><div class="say">Hi! I'm Eymen. Let's play! 👋<br><small style="color:#667">Bir istasyon seç!</small></div></div>
+    <div class="grid">${TOPICS.map(t => {
+      const r = results[t.id]
+      return `<button class="topic ${r ? 'done' : ''}" data-id="${t.id}"><div class="ic">${t.icon}</div><b>${esc(t.en)}</b><small>${esc(t.tr)}</small>
+        <div class="st">${r ? '⭐'.repeat(stars(r)) + '☆'.repeat(3 - stars(r)) : '☆☆☆'}</div></button>`
+    }).join('')}</div>`
+  app.querySelectorAll('.topic').forEach(b => b.onclick = () => { const t = TOPICS.find(x => x.id === b.dataset.id); play('en', t.en); start(t) })
+  $('#rep').onclick = report
+}
+const stars = r => { const p = r.first / r.total; return p >= .85 ? 3 : p >= .6 ? 2 : 1 }
+
+// ---------- a station ----------
+let S
+function start(t) {
+  const GAMES = ['balloon', 'memory', 'spell', 'order', 'sort'], all = t.qs.map((q, i) => ({ q, i, retry: false }))
+  const base = all.filter(x => !GAMES.includes(x.q.t)), games = all.filter(x => GAMES.includes(x.q.t)), queue = base.slice()
+  games.forEach((g, n) => queue.splice(Math.round((n + 1) * (base.length + n + 1) / (games.length + 1)), 0, g))
+  S = { t, queue, pos: 0, first: 0, missed: [], marks: t.qs.map(() => '') }
+  show()
+}
+function show() {
+  const it = S.queue[S.pos]
+  if (!it) return finish()
+  if (!it.retry && S.pos === 0) {}
+  const q = it.q
+  S.state = { wrong: false, done: false, fixed: { listen: false, say: false, read: false }, kindOk: q.t !== 'kind', hint: false, tr: false }
+  const TASK = { listen: UI.en[10], ask: UI.en[11], kind: UI.en[7], say: UI.en[12], read: UI.en[13], balloon: UI.en[14], memory: UI.en[15], spell: UI.en[16], order: UI.en[17], sort: UI.en[18] }[q.t]
+  const GAME = { balloon: '🎈 Balloons', memory: '🃏 Memory', spell: '🔤 Spelling', order: '🧩 Sentence', sort: '🧺 Baskets' }[q.t]
+  app.innerHTML = `
+    <header><button class="round" id="home" title="Map">🗺️</button><h1>${S.t.icon} ${esc(S.t.en)}</h1><span class="sp"></span>
+      <div class="dots">${S.t.qs.map((_, i) => `<span class="dot ${S.marks[i] === 'g' ? 'g' : S.marks[i] === 'y' ? 'y' : ''} ${i === it.i ? 'now' : ''}"></span>`).join('')}</div></header>
+    <div class="card" id="card">
+      <div class="task">${GAME ? `<span class="badge">${GAME}</span> ` : ''}${it.retry ? '🔁 Try again! · ' : ''}${esc(TASK)}</div>
+      <div id="q"></div>
+      <div id="body"></div>
+      <div id="fix"></div>
+      <div class="foot"><button class="next" id="next" disabled>Next ➜</button></div>
+    </div>`
+  $('#home').onclick = () => { if (cur) cur.pause(); home() }
+  $('#next').onclick = () => { S.pos++; show() }
+  ;({ listen: qListen, ask: qAsk, kind: qKind, say: qSay, read: qRead, balloon: qBalloon, memory: qMemory, spell: qSpell, order: qOrder, sort: qSort })[q.t](q, it)
+  setEymen({ listen: 'listen', balloon: 'listen', ask: 'think', kind: 'think', say: 'point', read: 'read', memory: 'think', spell: 'think', order: 'think', sort: 'point' }[q.t], it.retry ? 'Let\'s try again! 💪' : '')
+}
+function toolsRow(q, opts = {}) {
+  const h = []
+  h.push(`<button class="tbtn lis" id="lis">🔊 Listen</button>`)
+  if (opts.slow) h.push(`<button class="tbtn slow" id="slow">🐢 Slow</button>`)
+  if (q.hint) h.push(`<button class="tbtn hint" id="hint">💡 Hint</button>`)
+  if (q.tr) h.push(`<button class="tbtn tr" id="tr">TR</button>`)
+  return `<div class="tools">${h.join('')}</div><div id="hintbox"></div><div id="trbox"></div>`
+}
+function wireTools(q, text) {
+  $('#lis').onclick = () => play('en', text)
+  if ($('#slow')) $('#slow').onclick = () => play('slow', text)
+  if ($('#hint')) $('#hint').onclick = () => { S.state.hint = true; $('#hintbox').innerHTML = `<div class="hintbox">💡 ${esc(q.hint)}</div>`; play('en', q.hint) }
+  if ($('#tr')) $('#tr').onclick = () => { S.state.tr = true; $('#trbox').innerHTML = `<div class="trbox">🇹🇷 ${esc(q.tr)}</div>`; play('tr', q.tr) }
+}
+function optHTML(o) {
+  if (o.startsWith('n:')) return `<span class="num">${o.slice(2)}</span>`
+  if (o.startsWith('c:')) return `<span class="sw" style="background:${o.slice(2)}"></span>`
+  if (o.startsWith('e:')) return `<span class="em">${o.slice(2)}</span>`
+  return esc(o)
+}
+function options(q, it, onRight) {
+  const all = shuffle([q.ans, ...q.opts])
+  $('#body').insertAdjacentHTML('beforeend', `<div class="opts">${all.map((o, i) => `<button class="opt" data-o="${esc(o)}">${optHTML(o)}</button>`).join('')}</div>`)
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (S.state.done) return
+    const o = b.dataset.o
+    if (o === q.ans) {
+      b.classList.add('ok'); S.state.done = true
+      app.querySelectorAll('.opt').forEach(x => x !== b && x.classList.add('dim'))
+      if (!S.state.wrong) right(it);
+      onRight && onRight()
+      const say = /^[nce]:/.test(q.ans) ? q.say : q.ans, v = /^[nce]:/.test(q.ans) ? 'en' : 'boy'
+      play(v, say)
+      if (!S.state.wrong) $('#next').disabled = false
+      else fixPanel(say, it, true, v)
+    } else {
+      b.classList.add('bad'); beep(false)
+      if (!S.state.wrong) wrong(it, q)
+      if (!/^[nce]:/.test(o)) play('boy', o)
+    }
+  })
+}
+function right(it) {
+  beep(true)
+  if (!it.retry) { S.first++; S.marks[it.i] = 'g' } else S.marks[it.i] = 'y'
+  const p = document.createElement('div'); p.className = 'praise'; p.textContent = pick(PRAISE); $('#card').appendChild(p)
+  setEymen(Math.random() < .5 ? 'happy' : 'jump', pick(['Yes! 🎉', 'Super! ⭐', 'I did it! 😄']))
+  setTimeout(() => p.remove(), 1000)
+}
+function wrong(it, q) {
+  S.state.wrong = true
+  setEymen('oops', 'Oops! Let\'s fix it. 🙂')
+  if (!it.retry) {
+    S.marks[it.i] = 'y'
+    S.missed.push(label(q))
+    S.queue.push({ q, i: it.i, retry: true }) // it comes back once at the end of the station
+  }
+}
+const label = q => q.t === 'listen' ? q.say + (q.tr ? ' (' + q.tr + ')' : '') : q.t === 'say' ? q.prompt + ' → ' + q.model : q.t === 'read' ? q.text : q.say + ' → ' + q.ans
+
+// the correction: listen, say it, read it — then Next
+function fixPanel(text, it, needRead = true, voice = 'en') {
+  const steps = [['listen', '🔊 Listen'], ['say', '🗣️ He said it'], ...(needRead ? [['read', '📖 He read it']] : [])]
+  $('#fix').innerHTML = `<div class="fix"><h3>✏️ Let's fix it! · Doğrusu:</h3><div class="right">${esc(text)}</div>
+    <div class="steps">${steps.map(([k, l]) => `<button class="step" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="task" style="margin-top:8px">${esc(UI.en[5])} ${needRead ? esc(UI.en[6]) : ''}</div></div>`
+  const need = steps.map(s => s[0])
+  app.querySelectorAll('.step').forEach(b => b.onclick = () => {
+    const k = b.dataset.k
+    if (k === 'listen') play(voice, text)
+    S.state.fixed[k] = true; b.classList.add('done')
+    if (need.every(n => S.state.fixed[n])) { $('#next').disabled = false; beep(true) }
+  })
+  setTimeout(() => play(voice, text), 600)
+}
+
+// ---------- question kinds ----------
+function qListen(q, it) {
+  $('#q').innerHTML = `<div class="qrow"><button class="round sun" id="big">🔊</button></div>${toolsRow(q, { slow: true })}`
+  wireTools(q, q.say); $('#big').onclick = () => play('en', q.say)
+  options(q, it)
+  setTimeout(() => play('en', q.say), 350)
+}
+function qAsk(q, it) {
+  $('#q').innerHTML = `<div class="qrow"><div class="qtext">${esc(q.say)}</div></div>${toolsRow(q, { slow: true })}`
+  wireTools(q, q.say); options(q, it)
+  setTimeout(() => play('en', q.say), 350)
+}
+function qKind(q, it) {
+  $('#q').innerHTML = `<div class="qrow"><div class="qtext">${esc(q.say)}</div></div>${toolsRow(q, { slow: true })}`
+  wireTools(q, q.say)
+  $('#body').innerHTML = `<div class="kind"><button class="yn" data-k="yn">Yes / No question<small>Do… Is… Are… Can… ?</small></button>
+    <button class="wh" data-k="wh">Wh- question<small>What… Where… Who… How… ?</small></button></div><div id="rule"></div>`
+  app.querySelectorAll('.kind button').forEach(b => b.onclick = () => {
+    if (S.state.kindOk) return
+    if (b.dataset.k === q.k) {
+      S.state.kindOk = true; beep(true)
+      app.querySelectorAll('.kind button').forEach(x => { if (x !== b) x.style.opacity = .3 })
+      play('en', q.k === 'yn' ? UI.en[8] : UI.en[9])
+      $('#rule').innerHTML = `<div class="rule ${q.k}">${q.k === 'yn' ? '✅ Yes / No → <b>Yes, I do. · No, it isn\'t. · Yes, I can.</b>' : '✅ Wh- → <b>a real answer:</b> a name, a number, a colour, a place…'}</div>`
+      options(q, it)
+    } else {
+      b.classList.add('bad'); beep(false)
+      if (!S.state.wrong) wrong(it, q)
+      const tr = q.k === 'yn' ? UI.tr[0] : UI.tr[1]
+      $('#rule').innerHTML = `<div class="rule ${q.k}">🇹🇷 ${esc(tr)}</div>`
+      play('tr', tr)
+    }
+  })
+  setTimeout(() => play('en', q.say), 350)
+}
+function qSay(q, it) {
+  $('#q').innerHTML = `<div class="big-emo">${q.show}</div><div class="qrow"><div class="qtext">${esc(q.prompt)}</div></div>${toolsRow(q)}`
+  wireTools(q, q.prompt)
+  $('#body').innerHTML = `<div class="task">🗣️ Eymen says it. Teacher, choose: · Eymen söylesin, öğretmen işaretlesin:</div>
+    <div class="mark"><button class="mbtn y" id="yes">✓ Right</button><button class="mbtn n" id="no">✗ Not yet</button><button class="mbtn m" id="ex">🔊 Example</button></div><div id="mod"></div>`
+  $('#ex').onclick = () => { $('#mod').innerHTML = `<div class="model">${esc(q.model)}</div>`; play('boy', q.model) }
+  $('#yes').onclick = () => { if (S.state.done) return; S.state.done = true; if (!S.state.wrong) { right(it); $('#next').disabled = false } else fixPanel(q.model, it, true, 'boy'); play('boy', q.model) }
+  $('#no').onclick = () => { if (S.state.done) return; S.state.done = true; beep(false); wrong(it, q); fixPanel(q.model, it, true, 'boy') }
+  setTimeout(() => play('en', q.prompt), 350)
+}
+function qRead(q, it) {
+  $('#q').innerHTML = `<div class="readtext">${esc(q.text)}</div>${toolsRow({ tr: q.tr })}`
+  $('#lis').onclick = () => play('boy', q.text); $('#tr').onclick = () => { $('#trbox').innerHTML = `<div class="trbox">🇹🇷 ${esc(q.tr)}</div>`; play('tr', q.tr) }
+  $('#body').innerHTML = `<div class="task">📖 Eymen reads it aloud first. · Önce Eymen sesli okusun:</div>
+    <div class="mark"><button class="mbtn y" id="yes">✓ Read well</button><button class="mbtn n" id="no">✗ Mistakes</button></div>`
+  $('#yes').onclick = () => { if (S.state.done) return; S.state.done = true; right(it); $('#next').disabled = false; play('boy', q.text) }
+  $('#no').onclick = () => { if (S.state.done) return; S.state.done = true; beep(false); wrong(it, q); fixPanel(q.text, it, true, 'boy') }
+}
+
+// ---------- end of a station ----------
+function finish() {
+  const total = S.t.qs.length
+  const r = { first: S.first, total, missed: S.missed, at: new Date().toLocaleString('tr-TR') }
+  results[S.t.id] = r; save('results', results)
+  const st = stars(r)
+  app.innerHTML = `<div class="card end"><h1>${S.t.icon} ${esc(S.t.en)}</h1>
+    <div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+    <p class="qtext">${S.first} / ${total} first try!</p>
+    <p class="sub">İlk denemede doğru: ${S.first} / ${total}</p>
+    ${S.missed.length ? `<div class="rep" style="text-align:left"><b>Tekrar edilecekler:</b><br>${S.missed.map(m => `<span class="tag">${esc(m)}</span>`).join(' ')}</div>` : '<p class="sub">Hiç hata yok! 🎉</p>'}
+    <div class="mark"><button class="mbtn m" id="again">🔁 Again</button><button class="mbtn y" id="map">🗺️ Stations</button></div></div>`
+  play('en', st === 3 ? 'Fantastic!' : st === 2 ? 'Great job!' : 'Well done!'); confetti(); setEymen('jump', st === 3 ? 'Fantastic! 🏆' : 'Well done! ⭐')
+  $('#again').onclick = () => start(S.t); $('#map').onclick = home
+}
+
+// ---------- teacher report ----------
+function report() {
+  app.innerHTML = `<header><button class="round" id="home">🗺️</button><h1>📋 Öğretmen raporu</h1><span class="sp"></span>
+    <button class="pill" id="clr">🧹 Raporu sıfırla</button></header>
+    <div class="card rep"><p class="sub">Her istasyonun son oynanışı: ilk denemede doğru sayısı ve hata yapılan maddeler.</p>
+    <table><tr><th>İstasyon</th><th>İlk denemede</th><th>Hata yapılanlar (tekrar edilecek)</th></tr>
+    ${TOPICS.map(t => { const r = results[t.id]; return `<tr><td>${t.icon} <b>${esc(t.en)}</b><br><small>${esc(t.tr)}</small></td>
+      <td>${r ? `<b>${r.first} / ${r.total}</b> ${'⭐'.repeat(stars(r))}<br><small>${esc(r.at)}</small>` : '—'}</td>
+      <td>${r ? (r.missed.length ? r.missed.map(m => `<span class="tag">${esc(m)}</span>`).join(' ') : '✅ hepsi doğru') : '<small>henüz oynanmadı</small>'}</td></tr>` }).join('')}
+    </table></div>`
+  $('#home').onclick = home
+  $('#clr').onclick = () => { if (confirm('Rapor silinsin mi?')) { results = {}; save('results', results); report() } }
+}
+
+// ---------- Eymen on screen ----------
+const POSES = { wave: '👋', happy: '👍', jump: '🙌', think: '🤔', oops: '😅', point: '👉', listen: '👂', read: '📖' }
+function setEymen(pose, text) {
+  let el = $('#eymen')
+  if (!el) { el = document.createElement('img'); el.id = 'eymen'; el.className = 'eymen'; document.body.appendChild(el) }
+  if (!el.dataset.fail) { el.src = 'img/eymen-' + pose + '.webp'; el.onerror = () => { el.dataset.fail = 1; setEymen(pose, text) } }
+  else { const d = document.createElement('div'); d.id = 'eymen'; d.className = 'eymen emo'; d.dataset.fail = 1; d.textContent = '👦' + POSES[pose]; el.replaceWith(d); el = d }
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump')
+  let b = $('#bubble')
+  if (!text) { b && b.remove(); return }
+  if (!b) { b = document.createElement('div'); b.id = 'bubble'; b.className = 'bubble'; document.body.appendChild(b) }
+  b.textContent = text
+}
+function confetti() {
+  const cols = ['#3fa9f5', '#ff8a3d', '#40c057', '#fcc419', '#e64980']
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div'); c.className = 'conf'
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % 5]; c.style.animationDelay = Math.random() * .5 + 's'
+    document.body.appendChild(c); setTimeout(() => c.remove(), 2300)
+  }
+}
+
+// ---------- balloons ----------
+function qBalloon(q, it) {
+  $('#q').innerHTML = `<div class="qrow"><button class="round sun" id="big">🔊</button></div>${toolsRow(q, { slow: true })}`
+  wireTools(q, q.say); $('#big').onclick = () => play('en', q.say)
+  const all = shuffle([q.ans, ...q.opts]), cols = ['#ff6b6b', '#4dabf7', '#51cf66', '#fcc419', '#cc5de8', '#ff922b']
+  $('#body').innerHTML = `<div class="sky">${all.map((o, i) => {
+    const col = o.startsWith('c:') ? o.slice(2) : cols[i % 6]
+    const x = 4 + (i % 3) * 32 + Math.random() * 6, y = 8 + Math.floor(i / 3) * 46 + Math.random() * 6
+    return `<button class="bal" data-o="${esc(o)}" style="left:${x}%;top:${y}%;background:${col};animation-delay:${-i * .5}s">${o.startsWith('n:') ? o.slice(2) : ''}</button>`
+  }).join('')}</div>`
+  app.querySelectorAll('.bal').forEach(b => b.onclick = () => {
+    if (S.state.done) return
+    if (b.dataset.o === q.ans) {
+      b.classList.add('pop'); S.state.done = true; play('en', q.say)
+      if (!S.state.wrong) { right(it); $('#next').disabled = false } else fixPanel(q.say, it, false)
+    } else { b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 400); beep(false); if (!S.state.wrong) wrong(it, q); setEymen('oops', 'Listen again! 👂') }
+  })
+  setTimeout(() => play('en', q.say), 350)
+}
+
+// ---------- memory ----------
+function qMemory(q, it) {
+  const cards = shuffle(q.pairs.flatMap(([w, e], k) => [{ k, face: esc(w), word: w }, { k, face: `<span class="em">${e}</span>`, word: w }]))
+  $('#q').innerHTML = ''
+  $('#body').innerHTML = `<div class="mem">${cards.map((c, i) => `<button class="mc" data-i="${i}">?</button>`).join('')}</div>`
+  let open = [], got = 0, misses = 0, busy = false
+  app.querySelectorAll('.mc').forEach(b => b.onclick = () => {
+    const c = cards[+b.dataset.i]
+    if (busy || b.classList.contains('open') || b.classList.contains('got')) return
+    b.classList.add('open'); b.innerHTML = c.face; open.push([b, c])
+    if (open.length === 1) { play('en', c.word); return }
+    const [[b1, c1], [b2, c2]] = open; open = []
+    if (c1.k === c2.k) {
+      play('en', c1.word); beep(true); b1.classList.add('got'); b2.classList.add('got'); got++
+      if (got === q.pairs.length) {
+        S.state.done = true
+        if (misses <= q.pairs.length + 2) right(it); else { S.marks[it.i] = 'y'; S.missed.push('Memory: ' + q.pairs.map(p => p[0]).join(', ')) }
+        $('#next').disabled = false
+      }
+    } else {
+      misses++; busy = true
+      setTimeout(() => { [b1, b2].forEach(x => { x.classList.remove('open'); x.innerHTML = '?' }); busy = false }, 900)
+    }
+  })
+}
+
+// ---------- spelling ----------
+function qSpell(q, it) {
+  $('#q').innerHTML = `<div class="big-emo">${q.emo}</div>${toolsRow(q, { slow: true })}`
+  wireTools(q, q.word)
+  const letters = q.word.split(''), extra = shuffle('abdeghkmorstu'.split('').filter(l => !letters.includes(l))).slice(0, 2)
+  const tiles = shuffle([...letters, ...extra])
+  $('#body').innerHTML = `<div class="slots">${letters.map(() => '<span class="slot"></span>').join('')}</div>
+    <div class="tiles">${tiles.map((l, i) => `<button class="tile" data-l="${l}">${l}</button>`).join('')}</div>`
+  let at = 0
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    if (S.state.done) return
+    if (b.dataset.l === letters[at]) {
+      const sl = app.querySelectorAll('.slot')[at]; sl.textContent = letters[at]; sl.classList.add('f'); b.classList.add('used'); at++
+      if (at === letters.length) {
+        S.state.done = true; play('en', q.word)
+        if (!S.state.wrong) { right(it); $('#next').disabled = false } else fixPanel(q.word, it)
+      }
+    } else { b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 400); beep(false); if (!S.state.wrong) wrong(it, q) }
+  })
+  setTimeout(() => play('en', q.word), 350)
+}
+
+// ---------- put the words in order ----------
+function qOrder(q, it) {
+  const sentence = q.words.join(' ')
+  $('#q').innerHTML = `${toolsRow({ tr: q.tr })}`
+  $('#lis').onclick = () => play('boy', sentence)
+  $('#tr').onclick = () => { $('#trbox').innerHTML = `<div class="trbox">🇹🇷 ${esc(q.tr)}</div>`; play('tr', q.tr) }
+  let words = shuffle(q.words.map((w, i) => ({ w, i })))
+  if (words.every((x, i) => x.i === i)) words.reverse()
+  $('#body').innerHTML = `<div class="line" id="line"></div><div class="tiles">${words.map((x, k) => `<button class="tile w" data-k="${k}">${esc(x.w)}</button>`).join('')}</div>`
+  let built = []
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    if (S.state.done || b.classList.contains('used')) return
+    built.push(words[+b.dataset.k]); b.classList.add('used')
+    $('#line').innerHTML = built.map(x => `<span class="chip">${esc(x.w)}</span>`).join('')
+    if (built.length < q.words.length) return
+    if (built.map(x => x.w).join(' ') === sentence) {
+      $('#line').classList.add('ok'); S.state.done = true; play('boy', sentence)
+      if (!S.state.wrong) { right(it); $('#next').disabled = false } else fixPanel(sentence, it, true, 'boy')
+    } else {
+      $('#line').classList.add('bad'); beep(false); if (!S.state.wrong) wrong(it, q)
+      setTimeout(() => { built = []; $('#line').className = 'line'; $('#line').innerHTML = ''; app.querySelectorAll('.tile').forEach(t => t.classList.remove('used')) }, 700)
+    }
+  })
+}
+
+// ---------- question baskets ----------
+function qSort(q, it) {
+  const items = shuffle(q.items); let k = 0, slip = false
+  $('#q').innerHTML = `<div id="sq"></div>`
+  $('#body').innerHTML = `<div class="baskets"><button class="basket yn" data-k="yn">🧺 Yes / No<small>Do… Is… Can… Are…</small><div class="in" id="in-yn"></div></button>
+    <button class="basket wh" data-k="wh">🧺 Wh-<small>What… Where… Who… How…</small><div class="in" id="in-wh"></div></button></div><div id="rule"></div>`
+  const showQ = () => { $('#sq').innerHTML = `<div class="sortq" id="card-q">${esc(items[k][0])}</div>`; play('en', items[k][0]) }
+  showQ()
+  app.querySelectorAll('.basket').forEach(b => b.onclick = () => {
+    if (S.state.done) return
+    const [txt, kind] = items[k]
+    if (b.dataset.k === kind) {
+      beep(true); $('#in-' + kind).insertAdjacentHTML('beforeend', `<span>${esc(txt)}</span>`); $('#rule').innerHTML = ''; k++
+      if (k === items.length) { S.state.done = true; if (!slip) right(it); else S.marks[it.i] = 'y'; $('#next').disabled = false; $('#sq').innerHTML = '' }
+      else setTimeout(showQ, 400)
+    } else {
+      beep(false); $('#card-q').classList.add('bad'); setTimeout(() => $('#card-q') && $('#card-q').classList.remove('bad'), 400)
+      if (!slip) { slip = true; S.marks[it.i] = 'y' }
+      S.missed.push('Yes/No mu Wh- mı: ' + txt)
+      const tr = kind === 'yn' ? UI.tr[0] : UI.tr[1]
+      $('#rule').innerHTML = `<div class="rule ${kind}">🇹🇷 ${esc(tr)}</div>`; play('tr', tr)
+    }
+  })
+}
+
+home()
+</script>
+</body>
+</html>
